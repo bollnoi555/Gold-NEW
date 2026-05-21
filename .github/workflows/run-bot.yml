@@ -1,0 +1,38 @@
+name: Run Gold Telegram Bot
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "7 */6 * * *"
+
+concurrency:
+  group: gold-telegram-bot
+  cancel-in-progress: true
+
+jobs:
+  run-bot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run bot
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          AUTO_CHECK_INTERVAL_SECONDS: "300"
+          GOLD_SYMBOL: "GC=F"
+          GOLD_NAME: "Gold Futures"
+          LOCAL_TIMEZONE: "Asia/Bangkok"
+          SUBSCRIBERS_FILE: "gold_subscribers.json"
+          RUN_DURATION_SECONDS: "21000"
+        run: python bot.py

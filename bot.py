@@ -21,6 +21,7 @@ GOLD_NAME = os.getenv("GOLD_NAME", "Gold Futures")
 AUTO_CHECK_INTERVAL_SECONDS = int(os.getenv("AUTO_CHECK_INTERVAL_SECONDS", "300"))
 SUBSCRIBERS_FILE = Path(os.getenv("SUBSCRIBERS_FILE", "gold_subscribers.json"))
 LOCAL_TZ = ZoneInfo(os.getenv("LOCAL_TIMEZONE", "Asia/Bangkok"))
+RUN_DURATION_SECONDS = int(os.getenv("RUN_DURATION_SECONDS", "0"))
 
 logging.basicConfig(
     format="%(asctime)s %(levelname)s %(name)s: %(message)s",
@@ -342,8 +343,17 @@ async def send_gold_updates(application: Application) -> None:
         await asyncio.sleep(AUTO_CHECK_INTERVAL_SECONDS)
 
 
+async def stop_after_duration(application: Application, duration_seconds: int) -> None:
+    await asyncio.sleep(duration_seconds)
+    logger.info("Run duration reached; stopping bot")
+    await application.stop()
+    await application.shutdown()
+
+
 async def post_init(application: Application) -> None:
     application.create_task(send_gold_updates(application))
+    if RUN_DURATION_SECONDS > 0:
+        application.create_task(stop_after_duration(application, RUN_DURATION_SECONDS))
 
 
 def main() -> None:
